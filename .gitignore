@@ -1,0 +1,11 @@
+.env*
+!.env.example
+.cache/
+target/
+node_modules/
+dist/
+*.log
+.DS_Store
+.idea/
+*.iml
+__pycache__/

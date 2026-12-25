@@ -1,0 +1,5 @@
+services:
+  app:
+    image: stockflow-app
+    environment:
+      SEED_ADMIN: "true"

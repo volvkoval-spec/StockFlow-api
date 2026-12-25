@@ -1,0 +1,33 @@
+body main:has(.analytics){max-width:1120px;margin:24px auto;padding:30px 42px}
+main:has(.analytics) header{float:left}
+main:has(.analytics) .bar{justify-content:end;margin:0}
+main:has(.analytics) nav{border-bottom:1px solid #dce6e7;padding:0 0 16px;gap:24px}
+main:has(.analytics) nav a{text-decoration:none;font-weight:600}
+.heading,.analytics footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0}
+.heading h1{margin:0;font-size:30px}
+.heading b{color:#774410;background:#fff3d8;border-radius:6px;padding:7px 10px;font-size:13px}
+.analytics h2{font-size:18px;margin:20px 0 8px}
+.filters,.metrics,.plots{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.filters label{flex:1 1 140px;min-width:0;margin:0;font-size:14px}
+.filters select,.filters input{width:100%;box-sizing:border-box;font-weight:400;background:white;color:#132f39}
+.metrics div{flex:1 1 160px;padding:16px 22px;background:#ebf6f2;border-radius:12px;color:#175949;font-size:14px;font-weight:600}
+.metrics div:first-child{background:#123f45;color:white}
+.metrics div:last-child{background:#fff4e8;color:#8b4610}
+.metrics strong{display:block;font-size:32px;margin-top:5px}
+.plots>div{flex:1 1 290px;min-width:0;border:1px solid #dce6e7;border-radius:12px;padding:0 20px 16px}
+.plots>div:first-child{flex-grow:2}
+.plot{height:145px;margin:38px 0 28px;display:flex;gap:0;background:repeating-linear-gradient(to top,#e5eeef 0 1px,transparent 1px 25%)}
+.plot>div{flex:1;min-width:0;position:relative;display:flex;align-items:end}
+.plot i{display:block;background:#168475;width:85%;border-radius:4px 4px 0 0;color:#103842;font:600 12px system-ui;text-align:center;line-height:0;text-indent:0;position:relative}
+.plot i b{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%)}
+.plot small{position:absolute;top:104%;font-size:11px;left:-5px}
+.route{font-size:14px;margin:10px 0;overflow-wrap:anywhere}
+.route strong{float:right}
+.route i{display:block;background:#df8b42;height:5px;margin-top:5px;border-radius:3px}
+.analytics .scroll{margin-top:14px}
+.analytics table{min-width:580px;font-size:14px}
+.analytics th{background:#f0f5f5;color:#3c565e}
+.analytics td{padding:12px 10px}
+.low{color:#a34111;font-weight:700}
+.empty{padding:30px 0;color:#54717b}
+@media(max-width:720px){body main:has(.analytics){padding:18px;margin:0} main:has(.analytics) header{float:none}.filters label{min-width:125px}.plot small{font-size:9px}}
