@@ -30,8 +30,10 @@ class Accounts {
     private final JdbcTemplate db;
     private final BCryptPasswordEncoder encoder;
     private final String dummy;
+    private final boolean localDemo;
 
-    Accounts(JdbcTemplate db, BCryptPasswordEncoder encoder) {
+    Accounts(JdbcTemplate db, BCryptPasswordEncoder encoder, org.springframework.core.env.Environment env) {
+        localDemo=env.matchesProfiles("local-demo");
         this.db = db;
         this.encoder = encoder;
         dummy = encoder.encode(java.util.UUID.randomUUID().toString());
@@ -41,7 +43,7 @@ class Accounts {
     ApplicationRunner bootstrap(@Value("${SEED_ADMIN:false}") boolean enabled,
                                 @Value("${SEED_PASSWORD:}") String password) {
         return args -> {
-            if (enabled && Boolean.FALSE.equals(db.queryForObject(
+            if (!localDemo && enabled && Boolean.FALSE.equals(db.queryForObject(
                     "SELECT EXISTS(SELECT 1 FROM app_user)", Boolean.class))) {
                 create(new Credentials("admin", password, Role.ADMIN));
             }
@@ -53,6 +55,9 @@ class Accounts {
             ticket.id(), ticket.version()).stream().findFirst().orElse(null);
     }
 
+    @GetMapping("/mode")
+    Map<String,Boolean> mode() { return Map.of("demo",localDemo); }
+
     @GetMapping("/csrf")
     Map<String,String> csrf(CsrfToken token) {
         return Map.of("token", token.getToken());
@@ -60,6 +65,8 @@ class Accounts {
 
     @PostMapping("/session")
     User login(@RequestBody Credentials input, HttpServletRequest request) {
+        if (!localDemo && ("user@example.com".equals(input.login()) || "admin@example.com".equals(input.login())))
+            throw new InvalidLogin();
         var rows = db.queryForList("SELECT id,password_hash,auth_version FROM app_user WHERE login=? AND active",
             input.login());
         String hash = rows.isEmpty() ? dummy : (String) rows.getFirst().get("password_hash");

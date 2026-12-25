@@ -29,6 +29,7 @@ async function api(path: string, method = 'GET', data?: object, key?: string) {
 
 function App() {
   const [me, setMe] = useState<User | null>(null)
+  const [demo,setDemo] = useState(false)
   const [users, setUsers] = useState<User[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(true)
@@ -36,6 +37,7 @@ function App() {
   const admin = me?.role === 'ADMIN'
 
   function clear() {
+    setDemo(false)
     setMe(null)
     setUsers([])
     location.hash = ''
@@ -51,7 +53,11 @@ function App() {
     const navigate = () => setRoute(location.hash)
     window.addEventListener('hashchange', navigate)
     window.addEventListener('expired', clear)
-    void run(async () => setMe(await api('session') || null))
+    void run(async () => {
+      const session = await api('session')
+      if (session) setDemo((await api('mode')).demo)
+      setMe(session || null)
+    })
     return () => {
       window.removeEventListener('hashchange', navigate)
       window.removeEventListener('expired', clear)
@@ -74,7 +80,13 @@ function App() {
     {!me ? <form onSubmit={e => {
       e.preventDefault()
       const data = Object.fromEntries(new FormData(e.currentTarget))
-      void run(async () => setMe(await api('session', 'POST', data)))
+      void run(async () => {
+        const user = await api('session', 'POST', data)
+        const local = (await api('mode')).demo
+        setDemo(local)
+        setMe(user)
+        if (local) location.hash = 'dashboard'
+      })
     }}>
       <h1>Вход в систему</h1>
       <label>Логин<input name="login" autoComplete="username" required /></label>
@@ -117,7 +129,7 @@ function App() {
             {u.active ? 'Отключить' : 'Включить'}
           </button>
         </article>)}
-      </> : route === '#inventory' ? <Inventory api={api} /> : ["#dashboard","#operations","#report"].includes(route) ? <Analytics api={api} page={route.slice(1)} /> : <Health />}
+      </> : route === '#inventory' ? <Inventory api={api} /> : ["#dashboard","#operations","#report"].includes(route) ? <Analytics demo={demo} api={api} page={route.slice(1)} /> : <Health />}
     </>}
   </main>
 }

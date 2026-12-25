@@ -8,7 +8,7 @@ BEGIN
   IF EXISTS(SELECT 1 FROM product WHERE sku='DEMO-01') THEN RETURN; END IF;
   IF EXISTS(SELECT 1 FROM product) OR EXISTS(SELECT 1 FROM location)
     OR EXISTS(SELECT 1 FROM operation) THEN RAISE EXCEPTION 'Requires an empty demo inventory'; END IF;
-  SELECT id INTO STRICT actor FROM app_user WHERE login='admin';
+  SELECT id INTO STRICT actor FROM app_user WHERE login=coalesce(current_setting('stockflow.demo_actor',true),'admin');
   INSERT INTO location(code,name) VALUES('DEMO-A','Центральный склад') RETURNING id INTO a;
   INSERT INTO location(code,name) VALUES('DEMO-B','Магазин № 1') RETURNING id INTO b;
   INSERT INTO location(code,name) VALUES('DEMO-C','Пункт выдачи') RETURNING id INTO c;

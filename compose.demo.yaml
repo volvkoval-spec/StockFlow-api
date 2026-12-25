@@ -1,0 +1,52 @@
+name: stockflow-local-demo
+services:
+  init:
+    image: postgres:17.7
+    user: "0"
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        if [ ! -s /conf/spring.datasource.password ]; then
+          umask 077
+          head -c 32 /dev/urandom | base64 | tr -d '\n' > /conf/new
+          test -s /conf/new
+          chmod 444 /conf/new
+          mv /conf/new /conf/spring.datasource.password
+        fi
+    volumes:
+      - credentials:/conf
+  db:
+    image: postgres:17.7
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: stockflow_local_demo
+      POSTGRES_USER: stockflow
+      POSTGRES_PASSWORD_FILE: /conf/spring.datasource.password
+    volumes:
+      - credentials:/conf:ro
+      - inventory:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD","pg_isready","-U","stockflow","-d","stockflow_local_demo","-h","127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local-demo
+      SPRING_CONFIG_IMPORT: configtree:/conf/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/stockflow_local_demo
+      SPRING_DATASOURCE_USERNAME: stockflow
+      COOKIE_SECURE: "false"
+    volumes:
+      - credentials:/conf:ro
+    ports:
+      - "127.0.0.1:18085:8080"
+volumes:
+  inventory:
+  credentials:

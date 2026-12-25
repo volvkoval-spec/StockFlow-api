@@ -15,10 +15,10 @@ const last=day(new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5))
 const initial={from:month+'-01',to:last,productId:'',locationId:''}
 const stamp=new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Minsk'})
 
-export function Analytics({api,page}:{api:(path:string)=>Promise<any>,page:string}) {
+export function Analytics({api,page,demo}:{demo:boolean,api:(path:string)=>Promise<any>,page:string}) {
   const [products,setProducts]=useState<Item[]>([])
   const [places,setPlaces]=useState<Item[]>([])
-  const [filter,setFilter]=useState(initial)
+  const [filter,setFilter]=useState(demo?{...initial,from:'2026-01-01',to:'2026-01-12'}:initial)
   const [kind,setKind]=useState('transfer')
   const [group,setGroup]=useState('product')
   const [index,setIndex]=useState(0)
@@ -63,6 +63,7 @@ export function Analytics({api,page}:{api:(path:string)=>Promise<any>,page:strin
   return <section className="analytics">
     <div className="heading"><h1>{titles[page]}</h1>
       {products.some(p=>p.sku?.startsWith('DEMO-'))&&<b>Демо · синтетические данные</b>}</div>
+    {demo&&<small>Учебный период 1–12 января 2026 года. Для новых операций выберите текущие даты.</small>}
     <div className="filters">
       <label>С<input type="date" value={filter.from} onChange={e=>update('from',e.target.value)}/></label>
       <label>По включительно<input type="date" value={filter.to} onChange={e=>update('to',e.target.value)}/></label>

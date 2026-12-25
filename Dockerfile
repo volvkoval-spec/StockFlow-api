@@ -8,6 +8,7 @@ RUN npm run build
 FROM maven:3.9.11-eclipse-temurin-21 AS api
 WORKDIR /api
 COPY backend/ .
+COPY demo/seed.sql src/main/resources/demo.sql
 COPY --from=ui /ui/dist/ src/main/resources/static/
 RUN mvn -B -ntp package
 

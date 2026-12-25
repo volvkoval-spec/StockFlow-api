@@ -7,3 +7,4 @@
 !frontend/index.html
 !frontend/tsconfig.json
 !frontend/src/**
+!demo/seed.sql
